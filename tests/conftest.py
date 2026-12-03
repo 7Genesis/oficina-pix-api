@@ -3,6 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 from dotenv import dotenv_values
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,8 @@ os.environ["WEBHOOK_SECRET"] = "w" * 32
 os.environ["GATEWAY_TOKEN"] = "token-de-teste"
 
 import app.models  # noqa: E402,F401
-from app.db import Base  # noqa: E402
+from app.db import Base, get_db  # noqa: E402
+from app.main import app as api  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -46,3 +48,11 @@ def db_session(test_engine: Engine) -> Iterator[Session]:
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture
+def client(db_session: Session) -> Iterator[TestClient]:
+    """API usando o banco de testes."""
+    api.dependency_overrides[get_db] = lambda: db_session
+    yield TestClient(api)
+    api.dependency_overrides.clear()
