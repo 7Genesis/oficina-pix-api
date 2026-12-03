@@ -20,3 +20,11 @@ class ConflictError(AppError):
 
 class NotFoundError(AppError):
     status_code = 404
+
+
+class GatewayError(AppError):
+    status_code = 502
+
+
+class GatewayTimeoutError(GatewayError):
+    status_code = 504
