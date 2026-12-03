@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Payment, PaymentStatus, ServiceOrder
+from app.models import Payment, PaymentEvent, PaymentStatus, ServiceOrder
 
 
 def add(session: Session, payment: Payment) -> None:
@@ -40,3 +40,15 @@ def list_for_owner(
     total = session.scalar(select(func.count()).select_from(query.subquery()))
     page = query.order_by(Payment.created_at.desc(), Payment.id)
     return list(session.scalars(page.limit(limit).offset(offset))), total or 0
+
+def lock(session: Session, payment_id: uuid.UUID) -> Payment | None:
+    """Trava a linha até o commit, para eventos simultâneos."""
+    return session.scalar(
+        select(Payment).where(Payment.id == payment_id).with_for_update()
+    )
+
+
+def get_event(session: Session, event_id: str) -> PaymentEvent | None:
+    return session.scalar(
+        select(PaymentEvent).where(PaymentEvent.event_id == event_id)
+    )

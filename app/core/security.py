@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -41,3 +43,11 @@ def decode_access_token(token: str) -> uuid.UUID:
         return uuid.UUID(payload["sub"])
     except (jwt.InvalidTokenError, ValueError) as error:
         raise UnauthorizedError("Token inválido ou expirado") from error
+
+def sign_webhook(body: bytes) -> str:
+    secret = get_settings().webhook_secret.get_secret_value()
+    return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+def verify_webhook_signature(body: bytes, signature: str) -> bool:
+    return hmac.compare_digest(sign_webhook(body).encode(), signature.encode())
