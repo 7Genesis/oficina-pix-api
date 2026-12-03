@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.errors import AppError
-from app.routers import auth, payments, service_orders
+from app.routers import auth, payments, service_orders, webhooks
 
 app = FastAPI(
     title="Oficina Pix API",
@@ -12,6 +12,7 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(payments.router)
 app.include_router(service_orders.router)
+app.include_router(webhooks.router)
 
 
 @app.exception_handler(AppError)
