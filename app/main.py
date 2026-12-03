@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.errors import AppError
-from app.routers import auth
+from app.routers import auth, service_orders
 
 app = FastAPI(
     title="Oficina Pix API",
@@ -10,6 +10,7 @@ app = FastAPI(
     description="Cobrança Pix para ordens de serviço de oficina mecânica.",
 )
 app.include_router(auth.router)
+app.include_router(service_orders.router)
 
 
 @app.exception_handler(AppError)
